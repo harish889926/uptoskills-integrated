@@ -1,0 +1,59 @@
+name: UpToSkills Integrated CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  web-and-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm install
+      - run: npm run build:sdk
+      - run: npm run test:sdk
+      - run: npm run typecheck
+      - run: npm run test:web
+      - run: npm run build
+
+  security-gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/security-gateway
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ruff check app tests scripts
+      - run: bandit -r app -ll
+      - run: pytest -v --cov=app
+        env:
+          APP_ENV: test
+          REDIS_ALLOW_MEMORY_FALLBACK: "true"
+      - run: python scripts/run_prompt_injection_eval.py --fail-below 1.0 --max-fpr 0.0
+        env:
+          APP_ENV: test
+          REDIS_ALLOW_MEMORY_FALLBACK: "true"
+      - run: pip-audit -r requirements.txt
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
