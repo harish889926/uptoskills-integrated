@@ -18,7 +18,10 @@ _factory: async_sessionmaker[AsyncSession] | None = None
 
 
 def _build_postgres_connect_args(settings) -> dict:
-    connect_args: dict = {"command_timeout": settings.postgres_command_timeout_seconds}
+    connect_args: dict = {
+        "command_timeout": settings.postgres_command_timeout_seconds,
+        "server_settings": {"search_path": f"{settings.database_schema},public"},
+    }
     mode = settings.postgres_ssl_mode
     if mode == "require":
         ctx = std_ssl.create_default_context()
@@ -77,6 +80,11 @@ async def init_db() -> None:
         if engine.dialect.name == "postgresql":
             # Prevent multi-worker DDL race condition on cold startup
             await conn.execute(text("SELECT pg_advisory_xact_lock(789456123)"))
+            schema = get_settings().database_schema
+            if not schema.replace("_", "").isalnum():
+                raise ValueError("DATABASE_SCHEMA must contain only letters, numbers and underscores")
+            await conn.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
+            await conn.execute(text(f'SET search_path TO "{schema}", public'))
         await conn.run_sync(Base.metadata.create_all)
 
 

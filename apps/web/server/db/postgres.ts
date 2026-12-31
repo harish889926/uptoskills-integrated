@@ -41,6 +41,7 @@ export class PostgresService {
       try {
         this.pool = new Pool({
           connectionString,
+          options: `-c search_path=${process.env.DATABASE_SCHEMA || 'public'},public`,
           ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined,
           connectionTimeoutMillis: 5000,
           idleTimeoutMillis: 30000
@@ -136,7 +137,13 @@ export class PostgresService {
       const ddl = fs.readFileSync(schemaPath, 'utf-8');
       const client = await this.pool.connect();
       try {
+        const schema = process.env.DATABASE_SCHEMA || 'public';
+        if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(schema)) {
+          throw new Error('DATABASE_SCHEMA must contain only letters, numbers and underscores');
+        }
         await client.query('BEGIN');
+        await client.query(`CREATE SCHEMA IF NOT EXISTS "${schema}"`);
+        await client.query(`SET search_path TO "${schema}", public`);
         await client.query(ddl);
         await client.query('COMMIT');
         return { success: true, message: 'PostgreSQL schema migrations executed successfully.' };

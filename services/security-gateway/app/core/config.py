@@ -45,6 +45,7 @@ class Settings(BaseSettings):
     field_encryption_key: str = Field(default="", repr=False)
 
     database_url: str = "sqlite+aiosqlite:///./uptoskills_security.db"
+    database_schema: str = "public"
     postgres_pool_size: int = 20
     postgres_max_overflow: int = 10
     postgres_pool_recycle_seconds: int = 1800

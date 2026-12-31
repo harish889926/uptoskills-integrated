@@ -28,6 +28,8 @@ services:
         fromDatabase:
           name: harish-uptoskills-core-db
           property: connectionString
+      - key: DATABASE_SCHEMA
+        value: core
 
   - type: web
     name: harish-uptoskills-security-gateway
@@ -59,8 +61,10 @@ services:
         sync: false
       - key: DATABASE_URL
         fromDatabase:
-          name: harish-uptoskills-security-db
+          name: harish-uptoskills-core-db
           property: connectionString
+      - key: DATABASE_SCHEMA
+        value: security
       - key: POSTGRES_SSL_MODE
         value: require
       - key: REDIS_URL
@@ -98,11 +102,4 @@ databases:
     region: singapore
     databaseName: uptoskills_core
     user: uptoskills_core
-    ipAllowList: []
-
-  - name: harish-uptoskills-security-db
-    plan: free
-    region: singapore
-    databaseName: uptoskills_security
-    user: uptoskills_security
     ipAllowList: []
