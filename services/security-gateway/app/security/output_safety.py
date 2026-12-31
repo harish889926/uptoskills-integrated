@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-import bleach
+import nh3
 
 from app.core.logging import redact_sensitive_text
 from app.core.metrics import OUTPUT_REDACTIONS_TOTAL
@@ -31,7 +31,7 @@ def filter_ai_response(answer_text: str) -> tuple[str, list[str]]:
     if _HARMFUL_OUTPUT_RE.search(text):
         reasons.append("xss_stripped")
         OUTPUT_REDACTIONS_TOTAL.labels(kind="xss").inc()
-    text = bleach.clean(text, tags=[], attributes={}, strip=True)
+    text = nh3.clean(text, tags=set(), attributes={})
 
     # Preserve official public UptoSkills contact email if present
     placeholder = "__UPTOSKILLS_PUBLIC_EMAIL__"

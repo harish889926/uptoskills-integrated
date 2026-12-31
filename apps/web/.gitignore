@@ -13,6 +13,5 @@ reference/
 assets/
 
 .vercel
-.env*
 
 dist-server/

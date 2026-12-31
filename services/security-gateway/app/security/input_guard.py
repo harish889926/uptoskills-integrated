@@ -7,7 +7,7 @@ import socket
 import unicodedata
 from urllib.parse import unquote, urlparse
 
-import bleach
+import nh3
 
 from app.core.config import get_settings
 
@@ -52,7 +52,7 @@ def sanitize_user_text(raw: str, max_len: int | None = None) -> str:
     limit = max_len or settings.max_message_chars
     cleaned = _ZERO_WIDTH_BIDI_RE.sub("", raw or "")
     cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", cleaned)
-    cleaned = bleach.clean(cleaned, tags=[], attributes={}, strip=True)
+    cleaned = nh3.clean(cleaned, tags=set(), attributes={})
     return cleaned.strip()[:limit]
 
 
