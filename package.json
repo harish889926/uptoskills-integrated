@@ -1,0 +1,23 @@
+{
+  "name": "uptoskills-integrated",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/web",
+    "packages/security-sdk"
+  ],
+  "scripts": {
+    "build:sdk": "npm run build --workspace=@uptoskills/ai-security-sdk",
+    "build": "npm run build:sdk && npm run build:frontend --workspace=@uptoskills/web",
+    "typecheck": "npm run build:sdk && npm run typecheck --workspace=@uptoskills/web && npm run typecheck:server --workspace=@uptoskills/web",
+    "test:sdk": "npm run test --workspace=@uptoskills/ai-security-sdk",
+    "test:web": "npm run build:sdk && npm run test --workspace=@uptoskills/web",
+    "test": "npm run test:sdk && npm run test:web",
+    "dev:web": "npm run build:sdk && npm run dev --workspace=@uptoskills/web",
+    "dev:core-api": "npm run server:dev --workspace=@uptoskills/web",
+    "dev:gateway": "cd services/security-gateway && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}
