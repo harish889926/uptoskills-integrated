@@ -2,7 +2,10 @@
 useDefault = true
 
 [allowlist]
-description = "Allow non-secret USINT sample intern code test fixtures and documentation examples"
+description = "Non-secret fixtures: USINT sample codes, synthetic mock certificate token, LinkedIn callback page title"
+regexTarget = "match"
 regexes = [
-  '''USINT\d{13}'''
+  '''USINT\d{13}''',
+  '''verificationToken: 'v-tok-8921-de-upto\'''',
+  '''linkedin-callback': 'Authentication '''
 ]
